@@ -807,6 +807,7 @@ public class TranslateOptions {
     setContentType(String contentType)          // Content type (text/plain, text/html, etc.)
     setTimeoutMs(Long timeoutMs)                // Request timeout in milliseconds
     setSourceHint(String sourceHint)            // Hint for source language detection
+    setStrictLanguages(Boolean strictLanguages) // If true, require support for exact source and target language variants (e.g. en-AU); otherwise, base language support (e.g. en) is sufficient.
     setNoTrace(Boolean noTrace)                 // Disable request tracing
     setVerbose(Boolean verbose)                 // Enable verbose response
     setProfanitiesDetect(ProfanitiesDetect d)   // Detect profanities in: TARGET or SOURCE_TARGET

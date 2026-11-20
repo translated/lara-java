@@ -16,6 +16,7 @@ public class TranslateOptions {
     }
 
     private String sourceHint = null;
+    private Boolean strictLanguages = null;
     private String[] adaptTo = null;
     private String[] glossaries = null;
     private String[] instructions = null;
@@ -38,6 +39,19 @@ public class TranslateOptions {
     private String styleguideId = null;
     private Boolean styleguideReasoning = null;
     private String styleguideExplanationLanguage = null;
+
+    public Boolean getStrictLanguages() {
+        return strictLanguages;
+    }
+
+    /**
+     * If true, require support for exact source and target language variants
+     * (e.g. en-AU); otherwise, base language support (e.g. en) is sufficient.
+     */
+    public TranslateOptions setStrictLanguages(Boolean strictLanguages) {
+        this.strictLanguages = strictLanguages;
+        return this;
+    }
 
     public String getSourceHint() {
         return sourceHint;
@@ -291,6 +305,7 @@ public class TranslateOptions {
     public HttpParams<Object> toParams() {
         HttpParams<Object> params = new HttpParams<>();
         params.set("source_hint", sourceHint);
+        params.set("strict_languages", strictLanguages);
         params.set("adapt_to", adaptTo);
         params.set("glossaries", glossaries);
         params.set("instructions", instructions);
