@@ -5,6 +5,10 @@ public class TextBlock {
     private final String text;
     private final boolean translatable;
 
+    private TextBlock() {
+        this(null, true);
+    }
+
     public TextBlock(String text) {
         this(text, true);
     }

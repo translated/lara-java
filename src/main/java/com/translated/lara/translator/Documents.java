@@ -1,5 +1,6 @@
 package com.translated.lara.translator;
 
+import com.google.gson.reflect.TypeToken;
 import com.translated.lara.errors.LaraApiException;
 import com.translated.lara.errors.LaraException;
 import com.translated.lara.errors.S3Exception;
@@ -72,6 +73,16 @@ public class Documents {
         return client.get("/v2/documents/" + id).as(Document.class);
     }
 
+    public Map<Integer, DocumentStyleguideSegment> getStyleguideReport(String id) throws LaraException {
+        return getStyleguideReport(id, false);
+    }
+
+    public Map<Integer, DocumentStyleguideSegment> getStyleguideReport(String id, boolean verbose) throws LaraException {
+        String path = "/v2/documents/" + id + "/styleguide-report";
+        return client.get(verbose ? path + "?verbose=true" : path)
+                .as(new TypeToken<Map<Integer, DocumentStyleguideSegment>>() {});
+    }
+
     public InputStream download(String id) throws S3Exception, LaraException {
         return download(id, null);
     }
@@ -119,6 +130,10 @@ public class Documents {
         if (options != null && options.getGlossaries() != null) uploadOptions.setGlossaries(options.getGlossaries());
         if (options != null && Boolean.TRUE.equals(options.getNoTrace())) uploadOptions.setNoTrace(true);
         if (options != null && options.getStyle() != null) uploadOptions.setStyle(options.getStyle());
+        if (options != null) {
+            uploadOptions.setStyleguideId(options.getStyleguideId())
+                    .setStyleguideExplanationLanguage(options.getStyleguideExplanationLanguage());
+        }
         if (options != null && options.getPassword() != null) uploadOptions.setPassword(options.getPassword());
         if (options != null && options.getExtractionParams() != null) uploadOptions.setExtractionParams(options.getExtractionParams());
 

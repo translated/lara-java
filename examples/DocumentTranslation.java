@@ -6,6 +6,8 @@ import com.translated.lara.translator.*;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Complete document translation examples for the Lara Java SDK
@@ -14,10 +16,11 @@ import java.nio.file.Paths;
  * - Basic document translation
  * - Advanced options with memories and glossaries
  * - Step-by-step document translation with status monitoring
+ * - Document translation with a styleguide and its change report
  */
 public class DocumentTranslation {
     
-    public static void main(String[] args) {
+    public static void main(String[] args) throws InterruptedException {
         // All examples can use environment variables for credentials:
         // export LARA_ACCESS_KEY_ID="your-access-key-id"
         // export LARA_ACCESS_KEY_SECRET="your-access-key-secret"
@@ -39,10 +42,19 @@ public class DocumentTranslation {
             return;
         }
 
-        // Example 1: Basic document translation
-        System.out.println("=== Basic Document Translation ===");
         String sourceLang = "en-US";
         String targetLang = "de-DE";
+        if (args.length > 0) {
+            if (args.length == 1 && "styleguide".equals(args[0])) {
+                runStyleguideExample(lara, sampleFile, sourceLang, targetLang);
+            } else {
+                System.err.println("Usage: DocumentTranslation [styleguide]");
+            }
+            return;
+        }
+
+        // Example 1: Basic document translation
+        System.out.println("=== Basic Document Translation ===");
         
         System.out.println("Translating document: " + sampleFile.getName() + " from " + sourceLang + " to " + targetLang);
         
@@ -122,5 +134,54 @@ public class DocumentTranslation {
         } catch (LaraException | S3Exception | IOException e) {
             System.out.println("Error in step-by-step process: " + e.getMessage() + "\n");
         }
+
+        // Example 4: Document translation with a styleguide and its report
+        runStyleguideExample(lara, sampleFile, sourceLang, targetLang);
     }
-} 
+
+    private static void runStyleguideExample(Translator lara, File sampleFile, String sourceLang, String targetLang)
+            throws InterruptedException {
+        String styleguideId = System.getenv("LARA_STYLEGUIDE_ID");
+        if (styleguideId == null || styleguideId.isEmpty()) {
+            System.out.println("Set LARA_STYLEGUIDE_ID to run the styleguide example.");
+            return;
+        }
+
+        System.out.println("=== Document Translation with a Styleguide ===");
+        try {
+            DocumentUploadOptions options = new DocumentUploadOptions()
+                    .setStyleguideId(styleguideId)
+                    .setStyleguideExplanationLanguage("en");
+            Document document = lara.documents.upload(sampleFile, sourceLang, targetLang, options);
+            long start = System.nanoTime();
+            while (document.getStatus() != Document.Status.TRANSLATED) {
+                if (document.getStatus() == Document.Status.ERROR || document.getStatus() == Document.Status.PAUSED) {
+                    System.out.println("Document " + document.getId() + " is " + document.getStatus());
+                    return;
+                }
+                if (System.nanoTime() - start >= TimeUnit.MINUTES.toNanos(15)) {
+                    System.out.println("Timed out waiting for document " + document.getId());
+                    return;
+                }
+                Thread.sleep(2000);
+                document = lara.documents.status(document.getId());
+            }
+
+            Map<Integer, DocumentStyleguideSegment> report = lara.documents.getStyleguideReport(document.getId());
+            for (Map.Entry<Integer, DocumentStyleguideSegment> entry : report.entrySet()) {
+                DocumentStyleguideSegment segment = entry.getValue();
+                DocumentStyleguideSegment.Results results = segment.getStyleguideResults();
+                if (results == null) {
+                    System.out.println("Styleguide was not applied to segment " + entry.getKey());
+                    continue;
+                }
+                for (StyleguideChange change : results.getChanges()) {
+                    System.out.printf("Segment %d: %s -> %s (%s)%n", entry.getKey(),
+                            change.getOriginalTranslation(), change.getRefinedTranslation(), change.getExplanation());
+                }
+            }
+        } catch (LaraException | S3Exception e) {
+            System.out.println("Error in styleguide translation: " + e.getMessage());
+        }
+    }
+}

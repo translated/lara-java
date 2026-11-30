@@ -111,6 +111,7 @@ java -cp .:../target/classes:../target/dependency/* TextTranslation
   - Basic document translation
   - Advanced options with memories and glossaries
   - Step-by-step translation with status monitoring
+  - Document translation with a styleguide and its change report
 
 ```bash
 cd examples
@@ -384,6 +385,35 @@ String status = lara.documents.status(document.getId());
 #### Download translated document
 ```java
 InputStream fileStream = lara.documents.download(document.getId());
+```
+
+#### Document styleguides
+
+Set `LARA_STYLEGUIDE_ID` and the SDK credentials. Place `sample_document.docx` in the `examples` directory and compile the example as shown above. From that directory, pass `styleguide` to run only Example 4.
+
+```bash
+java -cp ".:../target/classes:../target/dependency/*" DocumentTranslation styleguide
+```
+
+Pass a styleguide ID when uploading or translating a document. The optional explanation language controls the language used to describe edits.
+
+```java
+DocumentUploadOptions options = new DocumentUploadOptions()
+        .setStyleguideId(styleguideId)
+        .setStyleguideExplanationLanguage("en");
+Document document = lara.documents.upload(new File("hello.txt"), "en", "it", options);
+```
+
+Once the document is translated, use the report method with just the document ID to retrieve changes by segment index. Enable verbose mode to include available memory and glossary matches for each translation block.
+
+```java
+for (DocumentStyleguideSegment segment : lara.documents.getStyleguideReport(document.getId(), true).values()) {
+    DocumentStyleguideSegment.Results results = segment.getStyleguideResults();
+    if (results == null) continue;
+    for (StyleguideChange change : results.getChanges())
+        System.out.println(change.getOriginalTranslation() + " -> " + change.getRefinedTranslation()
+                + " (" + change.getExplanation() + ")");
+}
 ```
 
 ### 🖼️ Image Translation

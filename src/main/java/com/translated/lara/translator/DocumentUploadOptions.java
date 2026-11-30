@@ -9,6 +9,8 @@ public class DocumentUploadOptions {
     private String[] adaptTo = null;
     private String[] glossaries = null;
     private Boolean noTrace = null;
+    private String styleguideId;
+    private String styleguideExplanationLanguage;
     private TranslationStyle style = null;
     private String password = null;
     private DocumentExtractionParams extractionParams = null;
@@ -50,6 +52,24 @@ public class DocumentUploadOptions {
         return this;
     }
 
+    public String getStyleguideId() {
+        return styleguideId;
+    }
+
+    public DocumentUploadOptions setStyleguideId(String styleguideId) {
+        this.styleguideId = styleguideId;
+        return this;
+    }
+
+    public String getStyleguideExplanationLanguage() {
+        return styleguideExplanationLanguage;
+    }
+
+    public DocumentUploadOptions setStyleguideExplanationLanguage(String styleguideExplanationLanguage) {
+        this.styleguideExplanationLanguage = styleguideExplanationLanguage;
+        return this;
+    }
+
     public TranslationStyle getStyle() {
         return style;
     }
@@ -81,6 +101,8 @@ public class DocumentUploadOptions {
         HttpParams<Object> params = new HttpParams<>();
         params.set("adapt_to", adaptTo);
         params.set("glossaries", glossaries);
+        params.set("styleguide_id", styleguideId);
+        params.set("styleguide_explanation_language", styleguideExplanationLanguage);
         params.set("style", TranslationStyle.toString(style));
         params.set("password", password);
         params.set("extraction_params", extractionParams != null ? extractionParams.toParams() : null);

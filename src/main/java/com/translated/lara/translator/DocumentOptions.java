@@ -4,6 +4,8 @@ import java.util.List;
 
 public class DocumentOptions {
     private String[] adaptTo = null;
+    private String styleguideId;
+    private String styleguideExplanationLanguage;
     private TranslationStyle style = null;
 
     public String[] getAdaptTo() {
@@ -17,6 +19,24 @@ public class DocumentOptions {
 
     public DocumentOptions setAdaptTo(String... adaptTo) {
         this.adaptTo = adaptTo;
+        return this;
+    }
+
+    public String getStyleguideId() {
+        return styleguideId;
+    }
+
+    public DocumentOptions setStyleguideId(String styleguideId) {
+        this.styleguideId = styleguideId;
+        return this;
+    }
+
+    public String getStyleguideExplanationLanguage() {
+        return styleguideExplanationLanguage;
+    }
+
+    public DocumentOptions setStyleguideExplanationLanguage(String styleguideExplanationLanguage) {
+        this.styleguideExplanationLanguage = styleguideExplanationLanguage;
         return this;
     }
 

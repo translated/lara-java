@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.reflect.TypeToken;
 import com.translated.lara.errors.LaraApiConnectionException;
 import com.translated.lara.errors.LaraApiConnectionTimeoutException;
 import com.translated.lara.errors.LaraApiException;
@@ -119,6 +120,11 @@ public class ClientResponse {
     public <T> T as(Class<T> clazz) throws LaraApiException {
         if (error != null) throw error;
         return gson.fromJson(data, clazz);
+    }
+
+    public <T> T as(TypeToken<T> type) throws LaraApiException {
+        if (error != null) throw error;
+        return gson.fromJson(data, type);
     }
 
     public <T> List<T> asList(Class<T> clazz) throws LaraApiException {
