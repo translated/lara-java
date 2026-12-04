@@ -117,6 +117,10 @@ public class LaraClient {
         return request("GET", path, null, headers);
     }
 
+    public ClientResponse postJson(String path, Object body) throws LaraException {
+        return request("POST", path, new JsonRequestBody(gson, body), null, false);
+    }
+
     public ClientResponse post(String path, Map<String, Object> params) throws LaraException {
         return request("POST", path, params, null);
     }

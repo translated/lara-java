@@ -54,6 +54,34 @@ public class Translator {
         return client.get("/v2/languages").asList(String.class);
     }
 
+    public EvaluateResponse evaluate(EvaluateSource source) throws LaraException {
+        return evaluate(source, null);
+    }
+
+    public EvaluateResponse evaluate(EvaluateSource source, EvaluateReasoningEffort reasoningEffort) throws LaraException {
+        return client.postJson(evaluatePath(reasoningEffort), source).as(EvaluateResponse.class);
+    }
+
+    public EvaluateBatchResponse evaluate(List<EvaluateSource> sources) throws LaraException {
+        return evaluate(sources, null);
+    }
+
+    public EvaluateBatchResponse evaluate(List<EvaluateSource> sources, EvaluateReasoningEffort reasoningEffort) throws LaraException {
+        return client.postJson(evaluatePath(reasoningEffort), sources).as(EvaluateBatchResponse.class);
+    }
+
+    public EvaluateBatchResponse evaluate(EvaluateSource[] sources) throws LaraException {
+        return evaluate(Arrays.asList(sources));
+    }
+
+    public EvaluateBatchResponse evaluate(EvaluateSource[] sources, EvaluateReasoningEffort reasoningEffort) throws LaraException {
+        return evaluate(Arrays.asList(sources), reasoningEffort);
+    }
+
+    private static String evaluatePath(EvaluateReasoningEffort effort) {
+        return effort == null ? "/v2/evaluate" : "/v2/evaluate?reasoning_effort=" + effort.name().toLowerCase(Locale.ROOT);
+    }
+
     public String version() {
         return Version.get();
     }

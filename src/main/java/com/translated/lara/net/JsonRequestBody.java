@@ -8,13 +8,12 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
-import java.util.Map;
 
 class JsonRequestBody implements RequestBody {
 
     private final byte[] body;
 
-    public JsonRequestBody(Gson gson, Map<String, Object> params) {
+    public JsonRequestBody(Gson gson, Object params) {
         this.body = gson.toJson(params).getBytes(StandardCharsets.UTF_8);
     }
 
