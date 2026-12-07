@@ -1,6 +1,8 @@
 package com.translated.lara.translator;
 
+import com.google.gson.annotations.SerializedName;
 import java.util.Map;
+import java.util.Objects;
 
 public class EvaluateSource {
     public static class Model {
@@ -18,18 +20,19 @@ public class EvaluateSource {
     private final String source;
     private final String sourceLanguage;
     private final String targetLanguage;
-    private final Map<String, Model> models;
+    @SerializedName(value = "translations", alternate = {"models"})
+    private final Map<String, Model> translations;
     private String[] adaptTo;
     private String[] glossaries;
     private String styleguideId;
     private String[] contextDescription;
 
     /** Supply one to four translations keyed by their exact model names. */
-    public EvaluateSource(String source, String sourceLanguage, String targetLanguage, Map<String, Model> models) {
+    public EvaluateSource(String source, String sourceLanguage, String targetLanguage, Map<String, Model> translations) {
         this.source = source;
         this.sourceLanguage = sourceLanguage;
         this.targetLanguage = targetLanguage;
-        this.models = models;
+        this.translations = Objects.requireNonNull(translations, "translations");
     }
 
     public String getSource() {
@@ -44,8 +47,14 @@ public class EvaluateSource {
         return targetLanguage;
     }
 
+    public Map<String, Model> getTranslations() {
+        return translations;
+    }
+
+    /** @deprecated Use {@link #getTranslations()}. */
+    @Deprecated
     public Map<String, Model> getModels() {
-        return models;
+        return getTranslations();
     }
 
     public String[] getAdaptTo() {

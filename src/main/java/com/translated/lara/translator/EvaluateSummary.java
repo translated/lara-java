@@ -24,7 +24,7 @@ public class EvaluateSummary {
 
     private int totalSources;
     private int completedSources;
-    private Map<String, Rates> models;
+    private Map<String, Rates> translations;
 
     public int getTotalSources() {
         return totalSources;
@@ -34,7 +34,7 @@ public class EvaluateSummary {
         return completedSources;
     }
 
-    public Map<String, Rates> getModels() {
-        return models;
+    public Map<String, Rates> getTranslations() {
+        return translations;
     }
 }

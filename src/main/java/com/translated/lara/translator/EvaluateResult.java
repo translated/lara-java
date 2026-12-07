@@ -23,7 +23,7 @@ public class EvaluateResult {
     private String sourceLanguage;
     private String targetLanguage;
     private String status;
-    private Map<String, Model> models;
+    private Map<String, Model> translations;
     private String explanation;
 
     public String getId() {
@@ -46,8 +46,8 @@ public class EvaluateResult {
         return status;
     }
 
-    public Map<String, Model> getModels() {
-        return models;
+    public Map<String, Model> getTranslations() {
+        return translations;
     }
 
     public String getExplanation() {
