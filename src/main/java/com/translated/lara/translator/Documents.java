@@ -136,6 +136,9 @@ public class Documents {
         }
         if (options != null && options.getPassword() != null) uploadOptions.setPassword(options.getPassword());
         if (options != null && options.getExtractionParams() != null) uploadOptions.setExtractionParams(options.getExtractionParams());
+        // Copy explicit false too: unlike noTrace, reasoning=false is sent to the API.
+        if (options != null && options.getReasoning() != null) uploadOptions.setReasoning(options.getReasoning());
+        if (options != null && options.getReasoningEffort() != null) uploadOptions.setReasoningEffort(options.getReasoningEffort());
 
         Document document = upload(input, source, target, uploadOptions);
         document = pollDocumentUntilCompleted(document);

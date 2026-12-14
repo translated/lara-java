@@ -367,6 +367,20 @@ DocumentTranslateOptions options = new DocumentTranslateOptions()
 
 InputStream fileStream = lara.documents.translate(inputFile, "document.txt", "en-US", "fr-FR", options);
 ```
+#### Document translation with reasoning
+
+Set `reasoning` to translate the document with Lara Think. `reasoningEffort` accepts `LOW`, `MEDIUM`, or `HIGH`.
+Reasoning must be enabled. Omit the option to use the server default; the API
+validates the combination. Both `DocumentUploadOptions` and `DocumentTranslateOptions` accept these options.
+
+```java
+DocumentTranslateOptions reasoningOptions = new DocumentTranslateOptions()
+    .setReasoning(true)
+    .setReasoningEffort(ReasoningEffort.HIGH);
+
+InputStream reasonedStream = lara.documents.translate(inputFile, "en-US", "fr-FR", reasoningOptions);
+```
+
 ### Document translation with status monitoring
 #### Document upload
 ```java
@@ -461,6 +475,22 @@ for (ImageParagraph paragraph : editedParagraphs) {
 try (InputStream rendered = lara.images.renderTranslated(image, null, "fr", textOnlyParagraphs)) {
     Files.copy(rendered, Paths.get("edited-generative.png"));
 }
+```
+
+Set `reasoning` to translate the image text with Lara Think, using the image as context. `reasoningEffort`
+accepts `LOW`, `MEDIUM`, or `HIGH`. Reasoning must be enabled. Omit the option to use the server default;
+the API validates the combination. Both `ImageTranslateOptions` and `ImageTextTranslateOptions` accept these options.
+
+```java
+ImageTranslateOptions reasoningOptions = new ImageTranslateOptions()
+    .setReasoning(true)
+    .setReasoningEffort(ReasoningEffort.MEDIUM);
+
+try (InputStream translatedImage = lara.images.translate(image, "en", "fr", reasoningOptions)) {
+    Files.copy(translatedImage, Paths.get("translated-reasoning.png"));
+}
+ImageTextResult reasonedText = lara.images.translateText(image, "en", "fr",
+    new ImageTextTranslateOptions().setReasoning(true));
 ```
 
 `renderTranslated(image, source, target, paragraphs, model)` renders supplied translations without translating

@@ -15,6 +15,8 @@ public class DocumentTranslateOptions {
     private TranslationStyle style = null;
     private String password = null;
     private DocumentExtractionParams extractionParams = null;
+    private Boolean reasoning = null;
+    private ReasoningEffort reasoningEffort = null;
 
     public String[] getAdaptTo() {
         return adaptTo;
@@ -107,6 +109,25 @@ public class DocumentTranslateOptions {
         return this;
     }
 
+    public Boolean getReasoning() {
+        return reasoning;
+    }
+
+    public DocumentTranslateOptions setReasoning(Boolean reasoning) {
+        this.reasoning = reasoning;
+        return this;
+    }
+
+    public ReasoningEffort getReasoningEffort() {
+        return reasoningEffort;
+    }
+
+    /** Requires reasoning set to {@code true}; {@code null} uses the server default. */
+    public DocumentTranslateOptions setReasoningEffort(ReasoningEffort reasoningEffort) {
+        this.reasoningEffort = reasoningEffort;
+        return this;
+    }
+
     public HttpParams<Object> toParams() {
         HttpParams<Object> params = new HttpParams<>();
         params.set("adapt_to", adaptTo);
@@ -116,6 +137,8 @@ public class DocumentTranslateOptions {
         params.set("styleguide_explanation_language", styleguideExplanationLanguage);
         params.set("style", TranslationStyle.toString(style));
         params.set("password", password);
+        params.set("reasoning", reasoning);
+        params.set("reasoning_effort", ReasoningEffort.toString(reasoningEffort));
 
         return params;
     }

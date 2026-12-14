@@ -1,6 +1,6 @@
 package com.translated.lara.translator;
 
-/** Reasoning effort for text translation. */
+/** Reasoning effort for text, document and image translation. */
 public enum ReasoningEffort {
     LOW("low"), MEDIUM("medium"), HIGH("high");
 

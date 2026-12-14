@@ -7,6 +7,8 @@ public class DocumentOptions {
     private String styleguideId;
     private String styleguideExplanationLanguage;
     private TranslationStyle style = null;
+    private Boolean reasoning = null;
+    private ReasoningEffort reasoningEffort = null;
 
     public String[] getAdaptTo() {
         return adaptTo;
@@ -46,6 +48,25 @@ public class DocumentOptions {
 
     public DocumentOptions setStyle(TranslationStyle style) {
         this.style = style;
+        return this;
+    }
+
+    public Boolean getReasoning() {
+        return reasoning;
+    }
+
+    public DocumentOptions setReasoning(Boolean reasoning) {
+        this.reasoning = reasoning;
+        return this;
+    }
+
+    public ReasoningEffort getReasoningEffort() {
+        return reasoningEffort;
+    }
+
+    /** Requires reasoning set to {@code true}; {@code null} uses the server default. */
+    public DocumentOptions setReasoningEffort(ReasoningEffort reasoningEffort) {
+        this.reasoningEffort = reasoningEffort;
         return this;
     }
 }

@@ -13,6 +13,8 @@ public class ImageTextTranslateOptions {
     private TranslationStyle style = null;
     private Boolean verbose = null;
     private Boolean includeLayout = null;
+    private Boolean reasoning = null;
+    private ReasoningEffort reasoningEffort = null;
 
     /**
      * Gets the list of domains, brands or styles to adapt the translation to.
@@ -159,6 +161,43 @@ public class ImageTextTranslateOptions {
     }
 
     /**
+     * @return whether reasoning is requested, or {@code null} if not specified
+     */
+    public Boolean getReasoning() {
+        return reasoning;
+    }
+
+    /**
+     * Translates the image text with Lara Think, using the image as context.
+     * {@code null} omits the field; {@code false} is sent explicitly.
+     *
+     * @param reasoning {@code true} to enable reasoning, {@code false} to disable it, or {@code null}
+     * @return this options instance for chaining
+     */
+    public ImageTextTranslateOptions setReasoning(Boolean reasoning) {
+        this.reasoning = reasoning;
+        return this;
+    }
+
+    /**
+     * @return the reasoning effort, or {@code null} to use the server default
+     */
+    public ReasoningEffort getReasoningEffort() {
+        return reasoningEffort;
+    }
+
+    /**
+     * Sets the reasoning effort. Requires reasoning set to {@code true}; the API validates the combination.
+     *
+     * @param reasoningEffort the effort, or {@code null} to use the server default
+     * @return this options instance for chaining
+     */
+    public ImageTextTranslateOptions setReasoningEffort(ReasoningEffort reasoningEffort) {
+        this.reasoningEffort = reasoningEffort;
+        return this;
+    }
+
+    /**
      * Converts these options into HTTP parameters for the image translation API.
      *
      * @return an {@link HttpParams} instance containing the configured options
@@ -170,6 +209,8 @@ public class ImageTextTranslateOptions {
         params.set("style", TranslationStyle.toString(style));
         params.set("verbose", verbose);
         params.set("include_layout", includeLayout);
+        params.set("reasoning", reasoning);
+        params.set("reasoning_effort", ReasoningEffort.toString(reasoningEffort));
         return params;
     }
 }
