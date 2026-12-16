@@ -5,6 +5,11 @@ import com.translated.lara.errors.S3Exception;
 import com.translated.lara.translator.*;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 
 /**
  * Audio transcript translation examples for the Lara Java SDK.
@@ -85,7 +90,17 @@ public class AudioTranscriptTranslation {
             System.out.println("✅ Step-by-step transcript translation completed");
             System.out.println("Translation: " + transcript.getTranslation());
             System.out.println("Segments: " + transcript.getSegments().size());
-        } catch (LaraException | S3Exception | InterruptedException e) {
+
+            // Download the translated subtitles (SRT or VTT)
+            System.out.println("\nStep 4: Downloading subtitles...");
+            SubtitleDownloadOptions downloadOptions = new SubtitleDownloadOptions()
+                    .setOutputFormat(SubtitleFormat.VTT);
+            String subtitlesPath = "sample_audio_translated.vtt";
+            try (InputStream subtitles = lara.audio.download(status.getId(), downloadOptions)) {
+                Files.copy(subtitles, Paths.get(subtitlesPath), StandardCopyOption.REPLACE_EXISTING);
+            }
+            System.out.println("💾 Subtitles saved to: " + subtitlesPath);
+        } catch (LaraException | S3Exception | IOException | InterruptedException e) {
             System.out.println("Error in step-by-step transcript process: " + e.getMessage() + "\n");
         }
     }

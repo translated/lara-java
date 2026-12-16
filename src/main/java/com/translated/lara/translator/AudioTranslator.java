@@ -225,7 +225,23 @@ public class AudioTranslator {
      * @throws S3Exception   if an error occurs while downloading from S3
      */
     public InputStream download(String id) throws LaraException, S3Exception {
-        String downloadUrl = client.get("/v2/audio/" + id + "/download-url")
+        return download(id, null);
+    }
+
+    /**
+     * Downloads the result of an audio job as a stream, optionally as subtitles.
+     *
+     * @param id      identifier of the audio resource returned during upload or translation
+     * @param options download options (e.g. subtitle format for transcript jobs); may be {@code null}
+     * @return an {@link InputStream} from which the translated audio or subtitle content can be read
+     * @throws LaraException if an error occurs on the LARA API side
+     * @throws S3Exception   if an error occurs while downloading from S3
+     */
+    public InputStream download(String id, SubtitleDownloadOptions options) throws LaraException, S3Exception {
+        String query = options == null ? "" : options.toParams().toQueryString();
+        String path = "/v2/audio/" + id + "/download-url" + (query.isEmpty() ? "" : "?" + query);
+
+        String downloadUrl = client.get(path)
                 .as(Map.class)
                 .get("url")
                 .toString();
