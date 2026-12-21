@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * Structured translated transcript returned by the audio transcript flow.
  */
-public class AudioTextResult {
+public class AudioTextResult implements MediaTextResult {
     private String id;
     private String source;
     private String target;
@@ -32,34 +32,42 @@ public class AudioTextResult {
         this.segments = segments != null ? new ArrayList<>(segments) : new ArrayList<>();
     }
 
+    @Override
     public String getId() {
         return id;
     }
 
+    @Override
     public String getSource() {
         return source;
     }
 
+    @Override
     public String getTarget() {
         return target;
     }
 
+    @Override
     public String getFilename() {
         return filename;
     }
 
+    @Override
     public Double getDuration() {
         return duration;
     }
 
+    @Override
     public String getText() {
         return text;
     }
 
+    @Override
     public String getTranslation() {
         return translation;
     }
 
+    @Override
     public List<AudioTextSegment> getSegments() {
         return segments == null ? Collections.emptyList() : Collections.unmodifiableList(segments);
     }

@@ -6,12 +6,9 @@ import com.translated.lara.errors.S3Exception;
 import com.translated.lara.errors.TimeoutException;
 import com.translated.lara.net.HttpParams;
 import com.translated.lara.net.LaraClient;
-import com.translated.lara.net.S3Client;
 
 import java.io.File;
 import java.io.InputStream;
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * High-level client for translating audio files using the LARA API.
@@ -20,8 +17,7 @@ import java.util.Map;
  * polling the status, and downloading the translated result.
  */
 public class AudioTranslator {
-    private final LaraClient client;
-    private final S3Client s3Client;
+    private final MediaTranscriptTranslator<Audio> media;
 
     /**
      * Creates a new {@code AudioTranslator} using the provided LARA HTTP client.
@@ -29,8 +25,7 @@ public class AudioTranslator {
      * @param client an instance of {@link LaraClient} configured with credentials and API endpoint
      */
     public AudioTranslator(LaraClient client) {
-        this.client = client;
-        this.s3Client = new S3Client();
+        this.media = new MediaTranscriptTranslator<>(client, "/v2/audio", Audio.class);
     }
 
     /**
@@ -77,7 +72,7 @@ public class AudioTranslator {
             String target,
             AudioUploadOptions options
     ) throws LaraException, S3Exception {
-        S3UploadParams s3Params = uploadToS3(file, file.getName());
+        S3UploadParams s3Params = media.uploadToS3(file, file.getName());
 
         String s3key = s3Params.getS3Key();
 
@@ -86,16 +81,11 @@ public class AudioTranslator {
                 .set("source", source)
                 .set("s3key", s3key);
 
-        Map<String, String> headers = new HashMap<>();
-        if (options != null && Boolean.TRUE.equals(options.getNoTrace())) {
-            headers.put("X-No-Trace", "true");
-        }
-
-        return client.post(
-                "/v2/audio/translate",
+        return media.client().post(
+                media.basePath() + "/translate",
                 params.build(),
                 null,
-                headers
+                MediaTranscriptTranslator.noTraceHeaders(options == null ? null : options.getNoTrace())
         ).as(Audio.class);
     }
 
@@ -190,19 +180,7 @@ public class AudioTranslator {
             String target,
             AudioTranscriptOptions options
     ) throws LaraException, S3Exception {
-        S3UploadParams s3Params = uploadToS3(file, filename);
-
-        HttpParams<Object> params = (options == null ? new HttpParams<>() : options.toParams())
-                .set("target", target)
-                .set("source", source)
-                .set("s3key", s3Params.getS3Key());
-
-        return client.post(
-                "/v2/audio/translate-transcript",
-                params.build(),
-                null,
-                transcriptNoTraceHeaders(options)
-        ).as(Audio.class);
+        return media.uploadForTranscription(file, filename, source, target, options);
     }
 
     /**
@@ -213,7 +191,7 @@ public class AudioTranslator {
      * @throws LaraException if an error occurs on the LARA API side
      */
     public Audio status(String id) throws LaraException {
-        return client.get("/v2/audio/" + id).as(Audio.class);
+        return media.status(id);
     }
 
     /**
@@ -238,15 +216,7 @@ public class AudioTranslator {
      * @throws S3Exception   if an error occurs while downloading from S3
      */
     public InputStream download(String id, SubtitleDownloadOptions options) throws LaraException, S3Exception {
-        String query = options == null ? "" : options.toParams().toQueryString();
-        String path = "/v2/audio/" + id + "/download-url" + (query.isEmpty() ? "" : "?" + query);
-
-        String downloadUrl = client.get(path)
-                .as(Map.class)
-                .get("url")
-                .toString();
-
-        return s3Client.download(downloadUrl);
+        return media.download(id, options);
     }
 
     /**
@@ -257,8 +227,7 @@ public class AudioTranslator {
      * @throws LaraException if an error occurs on the LARA API side
      */
     public AudioTextResult getTranslatedTranscript(String id) throws LaraException {
-        String path = "/v2/audio/" + id + "/translated-transcript";
-        return client.get(path).as(AudioTextResult.class);
+        return media.getTranslatedTranscript(id);
     }
 
     /**
@@ -418,41 +387,6 @@ public class AudioTranslator {
 
         audio = pollAudioUntilCompleted(audio);
         return getTranslatedTranscript(audio.getId());
-    }
-
-    /**
-     * Retrieves the presigned upload URL and uploads the audio file to S3.
-     *
-     * @param file     audio file to upload
-     * @param filename filename to send to the upload-url endpoint
-     * @return the S3 upload parameters, including the uploaded object key
-     * @throws LaraException if an error occurs while retrieving the upload URL
-     * @throws S3Exception   if an error occurs while uploading the file to S3
-     */
-    private S3UploadParams uploadToS3(
-            File file,
-            String filename
-    ) throws LaraException, S3Exception {
-        S3UploadParams s3Params = client.get(
-                "/v2/audio/upload-url?" + new HttpParams<String>()
-                        .set("filename", filename)
-                        .toQueryString()
-        ).as(S3UploadParams.class);
-
-        s3Client.upload(s3Params.getUrl(), s3Params.getFields(), file);
-        return s3Params;
-    }
-
-    private Map<String, String> transcriptNoTraceHeaders(
-            AudioTranscriptOptions options
-    ) {
-        Map<String, String> headers = new HashMap<>();
-
-        if (options != null && Boolean.TRUE.equals(options.getNoTrace())) {
-            headers.put("X-No-Trace", "true");
-        }
-
-        return headers;
     }
 
     /**

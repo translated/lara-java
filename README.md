@@ -11,6 +11,7 @@ All major translation features are accessible, making it easy to integrate and c
 - **Text Translation**: Single strings, multiple strings, and complex text blocks
 - **Document Translation**: Word, PDF, and other document formats with status monitoring
 - **Audio Translation**: Audio files with status monitoring
+- **Video Transcripts**: Translated transcripts and SRT/VTT subtitles from video files
 - **Translation Memory**: Store and reuse translations for consistency, with async import/export
 - **Glossaries**: Enforce terminology standards across translations
 - **Styleguides**: Apply custom translation style rules with detailed change reasoning
@@ -129,6 +130,18 @@ java -cp .:../target/classes:../target/dependency/* DocumentTranslation
 cd examples
 javac -cp ../target/classes:../target/dependency/* AudioTranslation.java
 java -cp .:../target/classes:../target/dependency/* AudioTranslation
+```
+
+### Video Transcript Translation
+- **[VideoTranscriptTranslation.java](examples/VideoTranscriptTranslation.java)** - Video transcript examples
+  - Upload an MP4 for transcript translation
+  - Poll the job status
+  - Retrieve the translated transcript and save VTT subtitles
+
+```bash
+cd examples
+javac -cp ../target/classes:../target/dependency/* VideoTranscriptTranslation.java
+java -cp .:../target/classes:../target/dependency/* VideoTranscriptTranslation
 ```
 
 ### Translation Memory Management
@@ -585,6 +598,32 @@ Audio status = lara.audio.status(audio.getId());
 #### Download translated audio
 ```java
 InputStream audioStream = lara.audio.download(audio.getId());
+```
+
+### 🎬 Video Transcript Translation
+#### Video upload for transcription
+```java
+File videoFile = new File("/path/to/your/video.mp4");
+Video video = lara.video.uploadForTranscription(videoFile, "en-US", "fr-FR");
+```
+#### Video status monitoring and translated transcript
+```java
+Video status = lara.video.status(video.getId());
+MediaTextResult transcript = lara.video.getTranslatedTranscript(video.getId());
+for (MediaTextSegment segment : transcript.getSegments()) {
+    System.out.println(segment.getStart() + "-" + segment.getEnd() + ": " + segment.getTranslation());
+}
+```
+`MediaTextResult` and `MediaTextSegment` are the transcript types shared by audio and video;
+`lara.audio` keeps returning the concrete `AudioTextResult` / `AudioTextSegment`, which implement them.
+#### Download subtitles
+```java
+// Without options the API returns its default subtitle format
+InputStream subtitles = lara.video.download(video.getId());
+
+// Explicit format: SubtitleFormat.SRT or SubtitleFormat.VTT
+InputStream vtt = lara.video.download(video.getId(),
+    new SubtitleDownloadOptions().setOutputFormat(SubtitleFormat.VTT));
 ```
 
 ### 🧠 Memory Management

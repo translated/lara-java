@@ -3,7 +3,7 @@ package com.translated.lara.translator;
 /**
  * One translated transcript segment with source and translated text timings.
  */
-public class AudioTextSegment {
+public class AudioTextSegment implements MediaTextSegment {
     private Integer id;
     private Double start;
     private Double end;
@@ -21,22 +21,27 @@ public class AudioTextSegment {
         this.translation = translation;
     }
 
+    @Override
     public Integer getId() {
         return id;
     }
 
+    @Override
     public Double getStart() {
         return start;
     }
 
+    @Override
     public Double getEnd() {
         return end;
     }
 
+    @Override
     public String getText() {
         return text;
     }
 
+    @Override
     public String getTranslation() {
         return translation;
     }

@@ -1,7 +1,7 @@
 package com.translated.lara.translator;
 
 /**
- * Subtitle format for downloading the result of an audio transcript job.
+ * Subtitle format for downloading the result of an audio or video transcript job.
  */
 public enum SubtitleFormat {
 

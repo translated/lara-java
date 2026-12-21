@@ -23,6 +23,7 @@ public class Translator {
     public final Styleguides styleguides;
     public final ImageTranslator images;
     public final AudioTranslator audio;
+    public final VideoTranslator video;
 
     public Translator(AccessKey accessKey) {
         this(accessKey, new ClientOptions());
@@ -35,6 +36,7 @@ public class Translator {
         this.styleguides = new Styleguides(client);
         this.images = new ImageTranslator(client);
         this.audio = new AudioTranslator(client);
+        this.video = new VideoTranslator(client);
     }
 
     public Translator(AuthToken authToken) {
@@ -48,6 +50,7 @@ public class Translator {
         this.styleguides = new Styleguides(client);
         this.images = new ImageTranslator(client);
         this.audio = new AudioTranslator(client);
+        this.video = new VideoTranslator(client);
     }
 
     public List<String> getLanguages() throws LaraException {

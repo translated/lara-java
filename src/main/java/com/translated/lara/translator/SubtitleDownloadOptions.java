@@ -3,7 +3,7 @@ package com.translated.lara.translator;
 import com.translated.lara.net.HttpParams;
 
 /**
- * Options for downloading the result of an audio job.
+ * Options for downloading the result of an audio or video job.
  */
 public class SubtitleDownloadOptions {
 
