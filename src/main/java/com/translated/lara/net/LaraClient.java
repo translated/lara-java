@@ -223,7 +223,7 @@ public class LaraClient {
                 String errorBody = readErrorStream(connection);
                 connection.disconnect();
 
-                if (responseCode == 401 && !isRetry && isExpiredTokenError(errorBody)) {
+                if (responseCode == 401 && !isRetry && shouldRenewToken(errorBody)) {
                     this.ensureAuthenticated(token);
                     return requestLineStream(method, path, body, headers, true);
                 }
@@ -305,7 +305,7 @@ public class LaraClient {
             if (responseCode == 401) {
                 String errorBody = readErrorStream(connection);
 
-                if (!isRetry && isExpiredTokenError(errorBody)) {
+                if (!isRetry && shouldRenewToken(errorBody)) {
                     this.ensureAuthenticated(token);
                     return this.request(method, path, body, headers, true);
                 }
@@ -379,7 +379,7 @@ public class LaraClient {
                 String errorBody = readErrorStream(connection);
                 connection.disconnect();
 
-                if (responseCode == 401 && !isRetry && isExpiredTokenError(errorBody)) {
+                if (responseCode == 401 && !isRetry && shouldRenewToken(errorBody)) {
                     this.ensureAuthenticated(token);
                     return requestStream(method, path, body, headers, true);
                 }
@@ -574,10 +574,20 @@ public class LaraClient {
         }
     }
 
-    private boolean isExpiredTokenError(String errorBody) {
+    private boolean shouldRenewToken(String errorBody) {
         try {
             JsonObject error = JsonParser.parseString(errorBody).getAsJsonObject();
-            return EXPIRED_TOKEN_ERROR_TYPE.equals(error.get("type").getAsString());
+            JsonElement errorType = error.get("type");
+            String type = errorType.getAsString();
+            if (EXPIRED_TOKEN_ERROR_TYPE.equals(type)) return true;
+
+            // A signing-key change can invalidate both tokens before they expire.
+            // Only an access-key client can sign in again if the refresh fails.
+            JsonElement message = error.get("message");
+            return accessKey != null && "UnauthorizedError".equals(type)
+                    && errorType.isJsonPrimitive() && errorType.getAsJsonPrimitive().isString()
+                    && message != null && message.isJsonPrimitive()
+                    && "invalid signature".equals(message.getAsString());
         } catch (Exception e) {
             return false;
         }
